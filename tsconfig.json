@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ESNext"],
+    "outDir": "./dist",
+    "rootDir": "./",
+    "strict": false,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "experimentalDecorators": true,   // 开启实验性装饰器 
+    "emitDecoratorMetadata": true,    // 开启装饰器元数据
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules"]
+}

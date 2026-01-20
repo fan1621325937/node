@@ -1,0 +1,53 @@
+{
+  "name": "nodejs-learning",
+  "version": "1.0.0",
+  "description": "Node.js学习示例项目",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "nodejs",
+    "learning",
+    "tutorial"
+  ],
+  "author": "学习者",
+  "license": "MIT",
+  "dependencies": {
+    "@prisma/adapter-mariadb": "^7.1.0",
+    "@prisma/client": "^7.1.0",
+    "browser-sync": "^3.0.4",
+    "cache": "^3.0.0",
+    "cors": "^2.8.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "fs-extra": "^11.1.1",
+    "inversify": "^6.2.2",
+    "inversify-express-utils": "^6.5.0",
+    "js-yaml": "^4.1.1",
+    "jsdom": "^27.0.0",
+    "knex": "^3.1.0",
+    "log4js": "^6.9.1",
+    "marked": "^17.0.0",
+    "md5": "^2.3.0",
+    "mime": "^4.1.0",
+    "mysql2": "^3.15.3",
+    "node-schedule": "^2.1.1",
+    "nodemailer": "^7.0.10",
+    "reflect-metadata": "^0.2.2",
+    "serialport": "^13.0.0",
+    "shortid": "^2.2.17",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.10.1",
+    "dotenv": "^17.2.3",
+    "prisma": "^7.1.0",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}

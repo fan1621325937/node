@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>大文件上传演示</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 24px;
+    }
+
+    .row {
+      margin-bottom: 12px;
+    }
+
+    .progress {
+      width: 100%;
+      height: 16px;
+      background: #eee;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      width: 0%;
+      background: #4caf50;
+      transition: width 0.2s;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    button {
+      margin-right: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      border: 1px solid #ddd;
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .small {
+      color: #555;
+      font-size: 12px;
+    }
+
+    ul {
+      max-height: 160px;
+      overflow: auto;
+    }
+  </style>
+  <script src="https://unpkg.com/spark-md5@3.0.2/spark-md5.min.js"></script>
+</head>
+
+<body>
+  <h2>大文件上传演示（分片、断点续传、并发、重试、暂停/恢复）</h2>
+  <div class="row">
+    <input type="file" id="fileInput" />
+  </div>
+  <div class="row grid">
+    <div class="card">
+      <div>分片大小（MB）：<input type="number" id="chunkSize" min="1" value="5" /></div>
+      <div>并发上传数：<input type="number" id="concurrency" min="1" max="10" value="4" /></div>
+      <div>请求超时（秒）：<input type="number" id="timeoutSec" min="5" value="30" /></div>
+      <div class="small">提示：更大的分片有助于减少请求次数，但失败重试消耗更多。</div>
+    </div>
+    <div class="card">
+      <button id="btnStart">开始上传</button>
+      <button id="btnPause" disabled>暂停</button>
+      <button id="btnResume" disabled>恢复</button>
+      <button id="btnCancel" disabled>取消</button>
+    </div>
+  </div>
+  <div class="row">
+    <div class="progress">
+      <div class="bar" id="progressBar"></div>
+    </div>
+    <div id="progressText" class="mono small">准备中...</div>
+  </div>
+  <div class="row grid">
+    <div class="card">
+      <h4>上传日志</h4>
+      <ul id="log"></ul>
+    </div>
+    <div class="card">
+      <h4>状态</h4>
+      <div id="status" class="mono small"></div>
+    </div>
+  </div>
+
+  <script src="./client.js"></script>
+</body>
+
+</html>

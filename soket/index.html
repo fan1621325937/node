@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>简易聊天室</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --panel: #111827;
+            --accent: #38bdf8;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: var(--panel);
+            border-bottom: 1px solid #1f2937;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        header .title {
+            font-weight: 600;
+        }
+
+        header .status {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        #messages {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 88px;
+        }
+
+        #messages li {
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            background: #0b1220;
+            border: 1px solid #14213b;
+            border-radius: 8px;
+        }
+
+        #messages li .meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        #messages li .user {
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        #messages li.system {
+            background: #141414;
+            border-color: #2a2a2a;
+            font-style: italic;
+            color: var(--muted);
+        }
+
+        .composer {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--panel);
+            border-top: 1px solid #1f2937;
+            padding: 12px 16px;
+        }
+
+        .composer form {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+        }
+
+        .composer input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #374151;
+            border-radius: 8px;
+            background: #0b1220;
+            color: var(--text);
+            outline: none;
+        }
+
+        .composer button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent);
+            color: #062c43;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .composer button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        .dialog {
+            position: fixed;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            background: rgba(0, 0, 0, .55);
+        }
+
+        .card {
+            width: 96%;
+            max-width: 480px;
+            background: var(--panel);
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .card h2 {
+            margin: 0 0 10px;
+        }
+
+        .card p {
+            margin: 0 0 16px;
+            color: var(--muted);
+        }
+
+        .card .field {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="title">简易聊天室</div>
+        <div class="status" id="status">未连接</div>
+    </header>
+    <main>
+        <ul id="messages"></ul>
+    </main>
+    <div class="composer">
+        <form id="composerForm" autocomplete="off">
+            <input type="text" id="messageInput" placeholder="输入消息后回车或点击发送" />
+            <button type="submit" id="sendBtn">发送</button>
+        </form>
+    </div>
+
+    <!-- 登录昵称弹窗 -->
+    <div class="dialog" id="loginDialog">
+        <div class="card">
+            <h2>设置昵称</h2>
+            <p>请输入一个昵称，进入聊天室</p>
+            <div class="field">
+                <input type="text" id="nicknameInput" placeholder="例如：小明" />
+                <button id="joinBtn">进入</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        /**
+         * 生成随机匿名昵称
+         * @returns {string} 随机昵称字符串
+         */
+        function generateAnonymousName() {
+            const seed = Math.floor(Math.random() * 10000).toString().padStart(4, "0");
+            return `匿名用户-${seed}`;
+        }
+
+        /**
+         * 更新状态栏信息
+         * @param {string} text 状态文本，例如“在线人数：3（你是：张三）”
+         * @returns {void} 无返回
+         */
+        function setStatusText(text) {
+            document.getElementById("status").textContent = text;
+        }
+
+        /**
+         * 渲染一条聊天消息
+         * @param {{user:string,text:string,time:string}} msg 消息对象
+         * @returns {void} 无返回
+         */
+        function renderMessage(msg) {
+            const li = document.createElement("li");
+            li.innerHTML = `<div class="meta"><span class="user">${escapeHtml(msg.user)}</span><span>${msg.time}</span></div><div class="text">${escapeHtml(msg.text)}</div>`;
+            document.getElementById("messages").appendChild(li);
+            li.scrollIntoView({ behavior: "smooth", block: "end" });
+        }
+
+        /**
+         * 渲染系统消息（加入/离开）
+         * @param {{type:'join'|'leave',user:string,count:number}} info 系统消息
+         * @param {string} currentUser 当前用户昵称
+         * @returns {void} 无返回
+         */
+        function renderSystem(info, currentUser) {
+            const li = document.createElement("li");
+            li.className = "system";
+            const verb = info.type === "join" ? "加入" : "离开";
+            li.textContent = `${info.user} ${verb}了聊天室（在线：${info.count}）`;
+            document.getElementById("messages").appendChild(li);
+            setStatusText(`在线人数：${info.count}（你是：${currentUser}）`);
+        }
+
+        /**
+         * 发送消息
+         * @param {Socket} socket Socket.IO客户端实例
+         * @param {string} text 文本消息
+         * @returns {void} 无返回
+         */
+        function sendMessage(socket, text) {
+            const cleaned = String(text || "").trim();
+            if (!cleaned) return;
+            socket.emit("message", cleaned);
+        }
+
+        /**
+         * HTML转义，避免XSS
+         * @param {string} s 原始字符串
+         * @returns {string} 转义后的字符串
+         */
+        function escapeHtml(s) {
+            return String(s)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#39;");
+        }
+
+        /**
+         * 绑定界面交互事件
+         * @param {Socket} socket Socket.IO客户端实例
+         * @param {string} currentUser 当前用户昵称
+         * @returns {void} 无返回
+         */
+        function bindUI(socket, currentUser) {
+            const form = document.getElementById("composerForm");
+            const input = document.getElementById("messageInput");
+
+            form.addEventListener("submit", (e) => {
+                e.preventDefault();
+                sendMessage(socket, input.value);
+                input.value = "";
+                input.focus();
+            });
+
+            document.getElementById("joinBtn").addEventListener("click", () => {
+                const nick = document.getElementById("nicknameInput").value.trim();
+                const final = nick || currentUser;
+                socket.emit("join", final);
+                document.getElementById("loginDialog").classList.add("hidden");
+                setStatusText(`已连接（你是：${final}）`);
+            });
+        }
+
+        /**
+         * 初始化Socket并注册事件
+         * @returns {void} 无返回
+         */
+        function init() {
+            const defaultName = generateAnonymousName();
+            const socket = io();
+
+            bindUI(socket, defaultName);
+
+            socket.on("connect", () => {
+                // 连接后不立刻加入，等待用户点击“进入”或使用默认昵称
+                setStatusText("已连接，等待加入...");
+            });
+
+            socket.on("system", (info) => {
+                // 读取当前昵称（可能为用户输入后的值）
+                const nickField = document.getElementById("nicknameInput");
+                const current = nickField.value.trim() || defaultName;
+                renderSystem(info, current);
+            });
+
+            socket.on("chat", (msg) => {
+                renderMessage(msg);
+            });
+
+            socket.on("errorMsg", (err) => {
+                const li = document.createElement("li");
+                li.className = "system";
+                li.textContent = `发送失败：${err}`;
+                document.getElementById("messages").appendChild(li);
+            });
+        }
+
+        // 启动
+        init();
+    </script>
+</body>
+
+</html>

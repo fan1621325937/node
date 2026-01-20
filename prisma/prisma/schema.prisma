@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id    Int    @id @default(autoincrement()) //id自增
+  name  String
+  email String @unique //唯一
+  posts Post[] //1对多的关系
+}
+
+model Post {
+  id       Int    @id @default(autoincrement()) //id自增
+  title    String
+  content  String
+  authorId Int
+  author   User   @relation(fields: [authorId], references: [id])
+}

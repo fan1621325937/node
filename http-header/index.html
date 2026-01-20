@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HTTP Header 学习案例</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        padding: 20px;
+      }
+      button {
+        margin: 5px;
+        padding: 10px;
+        cursor: pointer;
+      }
+      #result {
+        margin-top: 20px;
+        padding: 10px;
+        border: 1px solid #ccc;
+        background: #f9f9f9;
+        white-space: pre-wrap;
+      }
+      .header-info {
+        color: #666;
+        font-size: 0.9em;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Node.js HTTP Header 学习案例</h1>
+    <div>
+      <button onclick="testRequest('/cors')">测试 CORS</button>
+      <button onclick="testRequest('/json')">获取 JSON</button>
+      <button onclick="testRequest('/html')">获取 HTML</button>
+      <button onclick="testRequest('/cache')">测试缓存 (10s)</button>
+      <button onclick="testRequest('/no-cache')">测试禁止缓存</button>
+      <button onclick="testRequest('/redirect')">测试重定向</button>
+      <!-- 测试 Server-Sent Events (SSE) -->
+      <button onclick="getSSE('/sse')">测试 SSE</button>
+    </div>
+
+    <div id="result">点击按钮查看结果...</div>
+
+    <script>
+      const baseUrl = "http://127.0.0.1:3000";
+
+      async function testRequest(path) {
+        const resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = "请求中...";
+
+        try {
+          const res = await fetch(baseUrl + path, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          });
+
+          // 获取关键 Header 信息
+          const contentType = res.headers.get("Content-Type");
+          const cacheControl = res.headers.get("Cache-Control");
+
+          let content;
+          if (contentType && contentType.includes("application/json")) {
+            const json = await res.json();
+            content = JSON.stringify(json, null, 2);
+          } else {
+            content = await res.text();
+          }
+
+          resultDiv.innerHTML = `
+<strong>Status:</strong> ${res.status} ${res.statusText}
+<div class="header-info">
+<strong>Content-Type:</strong> ${contentType}
+<strong>Cache-Control:</strong> ${cacheControl || "N/A"}
+</div>
+<hr>
+<strong>Response Body:</strong>
+${content}
+          `;
+
+          console.log(`请求 ${path} 成功`, res);
+        } catch (error) {
+          resultDiv.innerHTML = `<span style="color: red;">请求失败: ${error.message}</span>`;
+          console.error(`请求 ${path} 失败`, error);
+        }
+      }
+
+      // 测试 Server-Sent Events (SSE)
+      async function getSSE(path) {
+        const resultDiv = document.getElementById("result");
+        resultDiv.innerHTML = "SSE 事件流中...";
+
+        const eventSource = new EventSource(baseUrl + path);
+        eventSource.onmessage = (event) => {
+          resultDiv.innerHTML += `<br>${event.data}`;
+        };
+        eventSource.onerror = (error) => {
+          resultDiv.innerHTML = `<span style="color: red;">SSE 连接错误: ${error.message}</span>`;
+          eventSource.close();
+        };
+      }
+    </script>
+  </body>
+</html>
