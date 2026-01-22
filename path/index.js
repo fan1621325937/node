@@ -1,7 +1,7 @@
 // 引入 path 模块
 const path = require("path");
 
-const myPath = "/foo/bar/baz/asdf/quux.html";
+// const myPath = "/foo/bar/baz/asdf/quux.html";
 
 // 1. path.basename(path[, ext])
 // 返回路径的最后一部分
@@ -26,8 +26,8 @@ const myPath = "/foo/bar/baz/asdf/quux.html";
 // 它通过从右到左处理路径序列来工作，预先处理每个路径，直到构造一个绝对路径。
 // const resolvedPath = path.resolve("path", "index.js"); // E:\项目示例\nodejs-learning\path\index.js
 // const resolvedPath = path.resolve(__dirname, "b.js"); // E:\项目示例\nodejs-learning\child_process\b.js
-// const resolvedPath = path.resolve( "b.js");
-console.log("解析后的绝对路径:", resolvedPath); // 将会输出类似 E:\项目示例\nodejs-learning\app\files 的路径
+// const resolvedPath = path.resolve("b.js");
+// console.log("解析后的绝对路径:", resolvedPath); // 将会输出类似 E:\项目示例\nodejs-learning\app\files 的路径
 
 // 6. path.parse(path)
 // 将路径字符串转换为对象
@@ -44,9 +44,9 @@ console.log("解析后的绝对路径:", resolvedPath); // 将会输出类似 E:
 */
 
 // 7. path.format(pathObject)
-// 从对象返回路径字符串
-// const formattedPath = path.format({
-//   dir: '/home/user/dir',
-//   base: 'file.txt'
-// });
-// console.log('从对象格式化的路径:', formattedPath); // /home/user/dir/file.txt
+// 从对象返回路径字符串;
+const formattedPath = path.format({
+  dir: __dirname,
+  base: "file.txt",
+});
+console.log("从对象格式化的路径:", formattedPath); // /home/user/dir/file.txt
